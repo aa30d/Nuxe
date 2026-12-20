@@ -45,7 +45,32 @@ jobs:
       - name: Build debug APK
         # Embed assemblies so the uploaded debug APK is self-contained and installable;
         # Fast Deployment (the Debug default) leaves assemblies out of the package.
-        run: dotnet build Nuxe.Android/Nuxe.Android.csproj -c Debug -p:AndroidEnableFastDeployment=false
+        # EmbedAssembliesIntoApk takes precedence over AndroidEnableFastDeployment.
+        run: |
+          emit() {
+            local title="$1" msg="$2"
+            title=${title//%/%25}; title=${title//$'\r'/%0D}; title=${title//$'\n'/%0A}
+            msg=${msg//%/%25}; msg=${msg//$'\r'/%0D}; msg=${msg//$'\n'/%0A}
+            echo "::notice title=$title::$msg"
+          }
+          props=$(dotnet msbuild Nuxe.Android/Nuxe.Android.csproj -p:Configuration=Debug \
+            -p:AndroidEnableFastDeployment=false -p:EmbedAssembliesIntoApk=true \
+            -getProperty:AndroidEnableFastDeployment -getProperty:EmbedAssembliesIntoApk -getProperty:Optimize)
+          echo "== evaluated debug build properties =="
+          echo "$props"
+          emit "Debug build properties" "$props"
+          dotnet build Nuxe.Android/Nuxe.Android.csproj -c Debug \
+            -p:AndroidEnableFastDeployment=false -p:EmbedAssembliesIntoApk=true
+          apk=$(ls Nuxe.Android/bin/Debug/net10.0-android/*.apk | head -n1)
+          info=$(
+            ls -la "$apk"
+            echo "--- assembly-related entries ---"
+            unzip -l "$apk" | grep -iE "assembl" || echo "(none)"
+            echo "--- totals ---"
+            unzip -l "$apk" | tail -2
+          )
+          echo "$info"
+          emit "Debug APK after build" "$info"
 
       - name: Build release APK
         run: >

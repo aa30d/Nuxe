@@ -43,7 +43,9 @@ jobs:
           -p:AcceptAndroidSDKLicenses=true
 
       - name: Build debug APK
-        run: dotnet build Nuxe.Android/Nuxe.Android.csproj -c Debug
+        # Embed assemblies so the uploaded debug APK is self-contained and installable;
+        # Fast Deployment (the Debug default) leaves assemblies out of the package.
+        run: dotnet build Nuxe.Android/Nuxe.Android.csproj -c Debug -p:AndroidEnableFastDeployment=false
 
       - name: Build release APK
         run: >

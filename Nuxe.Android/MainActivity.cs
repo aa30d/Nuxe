@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Android.App;
 using Android.Content;
 using Android.Content.PM;
@@ -8,6 +7,7 @@ using Android.Provider;
 using Android.Views;
 using Android.Widget;
 using Exception = System.Exception;
+using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace Nuxe;
 
@@ -486,7 +486,7 @@ public class MainActivity : Activity
         public void Report(OperationProgress value) => activity.RunOnUiThread(() => activity.Report(value));
     }
 
-    private sealed class ActionRunnable(Action action) : Java.Lang.IRunnable
+    private sealed class ActionRunnable(Action action) : Java.Lang.Object, Java.Lang.IRunnable
     {
         public void Run() => action();
     }

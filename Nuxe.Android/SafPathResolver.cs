@@ -1,6 +1,6 @@
 using Android.Content;
-using Android.Net;
 using Android.Provider;
+using Uri = Android.Net.Uri;
 
 namespace Nuxe;
 

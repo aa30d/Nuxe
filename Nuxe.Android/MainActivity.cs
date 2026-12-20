@@ -12,6 +12,16 @@ using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace Nuxe;
 
+// The [Activity] attribute generates the Java Callable Wrapper
+// (Nuxe/MainActivity.class in classes.dex) and injects the manifest entry;
+// a hand-written manifest <activity> alone does not produce the wrapper,
+// so the system fails with ClassNotFoundException at launch.
+[Activity(
+    Name = "Nuxe.MainActivity",
+    MainLauncher = true,
+    Exported = true,
+    ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.KeyboardHidden | ConfigChanges.SmallestScreenSize | ConfigChanges.UiMode,
+    WindowSoftInputMode = SoftInput.AdjustResize)]
 public class MainActivity : Activity
 {
     private const int ReqPickGameDir = 1;

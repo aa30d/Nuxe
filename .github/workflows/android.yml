@@ -69,6 +69,10 @@ jobs:
             echo "assembly-related entry count: $(unzip -l "$apk" | grep -icE "assembl|\.dll\.so" || true)"
             echo "--- totals ---"
             unzip -l "$apk" | tail -2
+            echo "--- dex Java Callable Wrapper check ---"
+            unzip -p "$apk" classes.dex > /tmp/dbg-classes.dex
+            strings /tmp/dbg-classes.dex | grep "Nuxe" | sort -u | head -10 || true
+            echo "Nuxe/MainActivity refs in classes.dex: $(strings /tmp/dbg-classes.dex | grep -c 'Nuxe/MainActivity' || true)"
           )
           echo "$info"
           emit "Debug APK after build" "$info"
@@ -84,8 +88,23 @@ jobs:
           mkdir -p staged-apks/debug staged-apks/release
           find Nuxe.Android/bin/Debug Nuxe.Android/obj/Debug -name '*.apk' -exec cp -n {} staged-apks/debug/ \; 2>/dev/null || true
           find Nuxe.Android/bin/Release Nuxe.Android/obj/Release -name '*.apk' -exec cp -n {} staged-apks/release/ \; 2>/dev/null || true
-          echo "== debug APKs =="; ls -la staged-apks/debug
-          echo "== release APKs =="; ls -la staged-apks/release
+          # Ship exactly ONE APK per configuration under the plain package name:
+          # the -Signed copy is the installable one (adb rejects unsigned APKs),
+          # the plain file is a duplicate — keep the signed content, one file.
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -1)
+          for cfg in debug release; do
+            d="staged-apks/$cfg"
+            if [ -f "$d/nuxe.android-Signed.apk" ]; then
+              mv -f "$d/nuxe.android-Signed.apk" "$d/nuxe.android.apk"
+            fi
+            echo "== $cfg =="
+            ls -la "$d"
+            "$APKSIGNER" verify "$d/nuxe.android.apk" || { echo "::error::$cfg APK is not signed/installable"; exit 1; }
+            echo "$cfg APK signature OK"
+            "$AAPT2" dump xmltree "$d/nuxe.android.apk" --file AndroidManifest.xml \
+              | grep -E "Nuxe.MainActivity|android.intent.action.MAIN|android.intent.category.LAUNCHER" || true
+          done
           test -n "$(ls -A staged-apks/debug)" || { echo "::error::No debug APK was produced"; exit 1; }
           test -n "$(ls -A staged-apks/release)" || { echo "::error::No release APK was produced"; exit 1; }
 

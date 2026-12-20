@@ -77,14 +77,26 @@ jobs:
 
       - name: Inspect APK contents
         run: |
+          emit() {
+            local title="$1" msg="$2"
+            title=${title//%/%25}; title=${title//$'\r'/%0D}; title=${title//$'\n'/%0A}
+            msg=${msg//%/%25}; msg=${msg//$'\r'/%0D}; msg=${msg//$'\n'/%0A}
+            echo "::notice title=$title::$msg"
+          }
+          props=$(dotnet msbuild Nuxe.Android/Nuxe.Android.csproj -p:Configuration=Release \
+            -getProperty:RunAOTCompilation -getProperty:AndroidSupportedAbis -getProperty:UseMonoRuntime)
           echo "== Effective MSBuild properties (Release) =="
-          dotnet msbuild Nuxe.Android/Nuxe.Android.csproj -p:Configuration=Release \
-            -getProperty:RunAOTCompilation -getProperty:AndroidSupportedAbis -getProperty:UseMonoRuntime
+          echo "$props"
+          emit "MSBuild properties (Release)" "$props"
           for apk in staged-apks/debug/*.apk staged-apks/release/*.apk; do
+            body=$(
+              ls -la "$apk"
+              echo "--- uncompressed size by top-level entry ---"
+              unzip -l "$apk" | awk '$1 ~ /^[0-9]+$/ && $4 !~ /,/ {split($4,a,"/"); key=(index($4,"/")>0 ? a[1] : $4); s[key]+=$1; n[key]++} END {for (k in s) printf "%-14s %12d bytes (%d entries)\n", k, s[k], n[k]}' | sort -k2 -rn
+              echo "--- native libraries (.so) ---"
+              unzip -l "$apk" | awk '$4 ~ /\.so$/ {printf "%12d  %s\n", $1, $4}' | sort -rn
+            )
             echo "===== $apk ====="
-            ls -la "$apk"
-            echo "--- uncompressed size by top-level entry ---"
-            unzip -l "$apk" | awk '$4 ~ /\// {split($4,a,"/"); s[a[1]]+=$1; n[a[1]]++} END {for (k in s) printf "%-14s %12d bytes (%d entries)\n", k, s[k], n[k]}' | sort -k2 -rn
-            echo "--- native libraries (.so) ---"
-            unzip -l "$apk" | awk '$4 ~ /\.so$/ {printf "%12d  %s\n", $1, $4}' | sort -rn
+            echo "$body"
+            emit "$(basename "$apk") contents" "$body"
           done

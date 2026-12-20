@@ -1,0 +1,76 @@
+name: Android APKs
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build debug & release APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          submodules: true
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install .NET Android workload
+        run: dotnet workload install android
+
+      - name: Install Android SDK dependencies
+        run: >
+          dotnet build Nuxe.Android/Nuxe.Android.csproj
+          -t:InstallAndroidDependencies
+          -p:AndroidSdkDirectory="$ANDROID_HOME"
+          -p:AcceptAndroidSDKLicenses=true
+
+      - name: Build debug APK
+        run: dotnet build Nuxe.Android/Nuxe.Android.csproj -c Debug
+
+      - name: Build release APK
+        run: >
+          dotnet publish Nuxe.Android/Nuxe.Android.csproj
+          -c Release -f net10.0-android
+          -p:AndroidPackageFormat=apk
+
+      - name: Stage APKs
+        run: |
+          mkdir -p staged-apks/debug staged-apks/release
+          find Nuxe.Android/bin/Debug Nuxe.Android/obj/Debug -name '*.apk' -exec cp -n {} staged-apks/debug/ \; 2>/dev/null || true
+          find Nuxe.Android/bin/Release Nuxe.Android/obj/Release -name '*.apk' -exec cp -n {} staged-apks/release/ \; 2>/dev/null || true
+          echo "== debug APKs =="; ls -la staged-apks/debug
+          echo "== release APKs =="; ls -la staged-apks/release
+          test -n "$(ls -A staged-apks/debug)" || { echo "::error::No debug APK was produced"; exit 1; }
+          test -n "$(ls -A staged-apks/release)" || { echo "::error::No release APK was produced"; exit 1; }
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: nuxe-android-debug
+          path: staged-apks/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: nuxe-android-release
+          path: staged-apks/release/*.apk
+          if-no-files-found: error

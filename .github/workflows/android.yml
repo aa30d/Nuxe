@@ -64,8 +64,9 @@ jobs:
           apk=$(ls Nuxe.Android/bin/Debug/net10.0-android/*.apk | head -n1)
           info=$(
             ls -la "$apk"
-            echo "--- assembly-related entries ---"
-            unzip -l "$apk" | grep -iE "assembl" || echo "(none)"
+            echo "--- assembly-related entries (first 20) ---"
+            unzip -l "$apk" | grep -iE "assembl" | head -20 || true
+            echo "assembly-related entry count: $(unzip -l "$apk" | grep -icE "assembl" || true)"
             echo "--- totals ---"
             unzip -l "$apk" | tail -2
           )
@@ -120,8 +121,8 @@ jobs:
               ls -la "$apk"
               echo "--- uncompressed size by top-level entry ---"
               unzip -l "$apk" | awk '$1 ~ /^[0-9]+$/ && $4 !~ /,/ {split($4,a,"/"); key=(index($4,"/")>0 ? a[1] : $4); s[key]+=$1; n[key]++} END {for (k in s) printf "%-14s %12d bytes (%d entries)\n", k, s[k], n[k]}' | sort -k2 -rn
-              echo "--- native libraries (.so) ---"
-              unzip -l "$apk" | awk '$4 ~ /\.so$/ {printf "%12d  %s\n", $1, $4}' | sort -rn
+              echo "--- native libraries (.so, top 40) ---"
+              unzip -l "$apk" | awk '$4 ~ /\.so$/ {printf "%12d  %s\n", $1, $4}' | sort -rn | head -40
             )
             echo "===== $apk ====="
             echo "$body"

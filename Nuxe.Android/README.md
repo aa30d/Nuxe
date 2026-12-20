@@ -38,8 +38,10 @@ dotnet build Nuxe.Android/Nuxe.Android.csproj \
     -p:AndroidSdkDirectory="$ANDROID_HOME" \
     -p:AcceptAndroidSDKLicenses=true
 
-# Debug build
-dotnet build Nuxe.Android/Nuxe.Android.csproj
+# Debug build (Fast Deployment: assemblies are pushed at deploy time, not
+# packaged — pass EmbedAssembliesIntoApk=true for a standalone-installable APK,
+# which is what CI does for its debug artifact)
+dotnet build Nuxe.Android/Nuxe.Android.csproj -p:EmbedAssembliesIntoApk=true
 
 # Release APK
 dotnet publish Nuxe.Android/Nuxe.Android.csproj -c Release -f net10.0-android -p:AndroidPackageFormat=apk

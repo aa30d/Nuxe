@@ -7,6 +7,7 @@ using Android.Provider;
 using Android.Views;
 using Android.Widget;
 using Exception = System.Exception;
+using OperationCanceledException = System.OperationCanceledException;
 using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace Nuxe;
@@ -76,7 +77,7 @@ public class MainActivity : Activity
         progressTick = new ActionRunnable(FlushProgress);
         try
         {
-            toneGenerator = new ToneGenerator(AudioManager.StreamSystem, 70);
+            toneGenerator = new ToneGenerator(Android.Media.Stream.System, 70);
         }
         catch
         {
@@ -378,7 +379,7 @@ public class MainActivity : Activity
             sw.Stop();
             var elapsed = sw.Elapsed + TimeSpan.FromSeconds(1); // :3c
             Report(new(1, $"{operationVerb} completed in {elapsed:mm\\mss\\s}!"));
-            Beep(ToneGenerator.TonePropAck);
+            Beep(Tone.PropAck);
         }
         catch (OperationCanceledException)
         {
@@ -387,7 +388,7 @@ public class MainActivity : Activity
         catch (Exception ex)
         {
             Report(new(0, $"{operationVerb} failed."));
-            Beep(ToneGenerator.TonePropNack);
+            Beep(Tone.PropNack);
             ShowError(ex);
         }
         finally
@@ -414,7 +415,7 @@ public class MainActivity : Activity
             uiHandler.PostDelayed(progressTick, 33);
     }
 
-    private void Beep(int tone)
+    private void Beep(Tone tone)
     {
         try
         {
@@ -463,7 +464,7 @@ public class MainActivity : Activity
             builder.SetView(scroll);
         }
 
-        builder.SetPositiveButton("OK", null);
+        builder.SetPositiveButton("OK", (s, a) => { });
         builder.Show();
     }
 

@@ -19,7 +19,7 @@ internal static class SafPathResolver
         // Best effort: keeps the picked folder valid across reboots
         try
         {
-            contentResolver.TakePersistableUriPermission(uri, Android.Content.ActivityFlags.Read | Android.Content.ActivityFlags.Write);
+            contentResolver.TakePersistableUriPermission(uri, Android.Content.ActivityFlags.GrantReadUriPermission | Android.Content.ActivityFlags.GrantWriteUriPermission);
         }
         catch
         {

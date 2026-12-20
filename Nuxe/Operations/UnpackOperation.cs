@@ -1,4 +1,4 @@
-﻿using Coremats;
+using Coremats;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
@@ -72,8 +72,18 @@ internal class UnpackOperation : Operation
             string backupSource = Path.Combine(GameDir, backupDir);
             string backupTarget = Path.Combine(GameDir, "_backup", backupDir);
             if (Directory.Exists(backupSource) && !Directory.Exists(backupTarget))
-                Microsoft.VisualBasic.FileIO.FileSystem.CopyDirectory(backupSource, backupTarget);
+                CopyDirectory(backupSource, backupTarget);
         }
+    }
+
+    // Portable replacement for Microsoft.VisualBasic FileIO, which isn't available on all platforms (e.g. Android)
+    private static void CopyDirectory(string source, string target)
+    {
+        Directory.CreateDirectory(target);
+        foreach (string dir in Directory.GetDirectories(source, "*", SearchOption.AllDirectories))
+            Directory.CreateDirectory(Path.Combine(target, Path.GetRelativePath(source, dir)));
+        foreach (string file in Directory.GetFiles(source, "*", SearchOption.AllDirectories))
+            File.Copy(file, Path.Combine(target, Path.GetRelativePath(source, file)));
     }
 
     private List<BinderFile> AuditFiles(string step, List<BinderLight> binders)

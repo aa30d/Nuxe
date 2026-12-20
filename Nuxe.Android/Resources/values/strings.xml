@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="app_name">Nuxe</string>
+
+	<string name="label_game_directory">Game Directory</string>
+	<string name="label_game_type">Game Type</string>
+	<string name="auto_detect">Auto-detect</string>
+	<string name="browse">Browse</string>
+
+	<string name="unpack_separate_dir">Unpack to separate directory (disables backup)</string>
+	<string name="filter_files">Filter files (Regex)</string>
+	<string name="overwrite_files">Overwrite existing files</string>
+
+	<string name="unpack">Unpack</string>
+	<string name="restore">Restore</string>
+	<string name="decrypt">Decrypt</string>
+	<string name="abort">Abort</string>
+
+	<string name="grant_storage">Grant storage access</string>
+	<string name="storage_warning">Nuxe needs \"All files access\" to read and write game data on this device.</string>
+
+	<string name="status_ready">Ready.</string>
+</resources>

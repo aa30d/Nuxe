@@ -19,6 +19,10 @@ Nuxe supports all FromSoftware games that use large BinderLight archives:
 
 Unpacking is available for all games; exe patching is only available for PC games, at the moment.
 
+## Android
+
+Nuxe is also available for Android as [`Nuxe.Android`](./Nuxe.Android/README.md): it shares the same core unpacking logic and adds a native UI for unpacking, restoring, and decrypting game data directly on a phone or tablet. See the [Android readme](./Nuxe.Android/README.md) for build instructions.
+
 If you find this tool useful, you can support me on [Ko-fi](https://ko-fi.com/tkgp) or [Patreon](https://www.patreon.com/c/TKGP).
 
 ## Libraries

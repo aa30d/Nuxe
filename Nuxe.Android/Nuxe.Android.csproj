@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0-android</TargetFramework>
+		<OutputType>Exe</OutputType>
+		<RootNamespace>Nuxe</RootNamespace>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>disable</Nullable>
+		<DebugType>embedded</DebugType>
+
+		<!-- App identity -->
+		<ApplicationId>nuxe.android</ApplicationId>
+		<ApplicationVersion>1</ApplicationVersion>
+		<ApplicationDisplayVersion>1.2.1</ApplicationDisplayVersion>
+		<SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+
+		<!-- JIT is plenty for this app and avoids AOT/trimming issues with System.Text.Json reflection -->
+		<RunAOTCompilation>false</RunAOTCompilation>
+		<PublishTrimmed>false</PublishTrimmed>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="JKAnderson.Coremats" Version="0.0.0-2026.8.1.1.34.26" />
+	</ItemGroup>
+
+	<!-- Shared core logic from the desktop app; UI lives entirely in this project -->
+	<ItemGroup>
+		<Compile Include="../Nuxe/Operations/*.cs" Link="Core/Operations/%(Filename)%(Extension)" />
+		<Compile Include="../Nuxe/Util/BinderKeysReader.cs" Link="Core/%(Filename)%(Extension)" />
+		<Compile Include="../Nuxe/Util/GameConfig.cs" Link="Core/%(Filename)%(Extension)" />
+		<Compile Include="../Nuxe/Util/HashDict.cs" Link="Core/%(Filename)%(Extension)" />
+		<Compile Include="../Nuxe/Util/FriendlyException.cs" Link="Core/%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<!-- Bundle game configs and binder keys from dist/res as assets (the BinderKeys submodule must be initialized) -->
+	<ItemGroup>
+		<AndroidAsset Include="../dist/res/**/*" LogicalName="res/%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<Target Name="WarnIfBinderKeysMissing" BeforeTargets="Build">
+		<Warning Condition="!Exists('$(MSBuildThisFileDirectory)../dist/res/BinderKeys/DarkSouls_PC')"
+		         Text="The dist/res/BinderKeys submodule is missing or empty; run 'git submodule update --init' before building, or unpacking encrypted games will fail at runtime." />
+	</Target>
+
+</Project>

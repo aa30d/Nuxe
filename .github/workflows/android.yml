@@ -74,3 +74,17 @@ jobs:
           name: nuxe-android-release
           path: staged-apks/release/*.apk
           if-no-files-found: error
+
+      - name: Inspect APK contents
+        run: |
+          echo "== Effective MSBuild properties (Release) =="
+          dotnet msbuild Nuxe.Android/Nuxe.Android.csproj -p:Configuration=Release \
+            -getProperty:RunAOTCompilation -getProperty:AndroidSupportedAbis -getProperty:UseMonoRuntime
+          for apk in staged-apks/debug/*.apk staged-apks/release/*.apk; do
+            echo "===== $apk ====="
+            ls -la "$apk"
+            echo "--- uncompressed size by top-level entry ---"
+            unzip -l "$apk" | awk '$4 ~ /\// {split($4,a,"/"); s[a[1]]+=$1; n[a[1]]++} END {for (k in s) printf "%-14s %12d bytes (%d entries)\n", k, s[k], n[k]}' | sort -k2 -rn
+            echo "--- native libraries (.so) ---"
+            unzip -l "$apk" | awk '$4 ~ /\.so$/ {printf "%12d  %s\n", $1, $4}' | sort -rn
+          done

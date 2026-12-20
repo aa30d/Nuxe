@@ -65,8 +65,8 @@ jobs:
           info=$(
             ls -la "$apk"
             echo "--- assembly-related entries (first 20) ---"
-            unzip -l "$apk" | grep -iE "assembl" | head -20 || true
-            echo "assembly-related entry count: $(unzip -l "$apk" | grep -icE "assembl" || true)"
+            unzip -l "$apk" | grep -iE "assembl|\.dll\.so" | head -20 || true
+            echo "assembly-related entry count: $(unzip -l "$apk" | grep -icE "assembl|\.dll\.so" || true)"
             echo "--- totals ---"
             unzip -l "$apk" | tail -2
           )
